@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORMÜL 360 — Uygulama Prototipi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#10182B; --ink2:#1B2540; --ink3:#2A3455;
+    --paper:#EDEAE1; --card:#FFFFFF;
+    --gold:#C98A2E; --gold-bg:#FBEFDB;
+    --green:#2F8F5B; --green-bg:#E4F2E9;
+    --coral:#B4442B; --coral-bg:#F7E4DD;
+    --muted:#7A7568; --line:#DEDACD; --line-dark:#3A4468;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);font-family:'IBM Plex Sans',sans-serif;color:var(--ink);}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px;}
+
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:26px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand svg{width:38px;height:38px;flex-shrink:0;}
+  .brand h1{font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin:0;letter-spacing:-0.01em;}
+  .brand p{margin:0;font-size:12.5px;color:var(--muted);letter-spacing:.02em;}
+
+  .tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px;}
+  .tab{border:none;background:transparent;padding:9px 16px;border-radius:999px;font-family:'IBM Plex Sans';font-size:13.5px;font-weight:500;color:var(--muted);cursor:pointer;transition:.15s;white-space:nowrap;}
+  .tab.active{background:var(--ink);color:#fff;}
+  .tab .plat{display:block;font-size:10px;font-weight:400;opacity:.7;margin-top:1px;}
+
+  .view{display:none;animation:fade .25s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ---- desktop browser frame ---- */
+  .browser{background:var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(16,24,43,.18);}
+  .browser-bar{display:flex;align-items:center;gap:8px;padding:11px 16px;background:var(--ink2);}
+  .dot{width:9px;height:9px;border-radius:50%;}
+  .browser-url{margin-left:10px;background:var(--ink3);color:#B9C0DA;font-family:'IBM Plex Mono';font-size:11.5px;padding:5px 14px;border-radius:6px;flex:1;max-width:340px;}
+  .desktop-screen{background:var(--ink);padding:24px 26px 30px;color:#EDEFF7;}
+
+  .d-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+  .d-head h2{font-family:'Fraunces',serif;font-weight:500;font-size:22px;margin:0;}
+  .d-head .sub{color:#9099BB;font-size:13px;margin-top:4px;}
+  .pulse{display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono';font-size:11.5px;color:#9099BB;}
+  .pulse .dotlive{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(47,143,91,.6);animation:ping 1.8s infinite;}
+  @keyframes ping{0%{box-shadow:0 0 0 0 rgba(47,143,91,.5)}70%{box-shadow:0 0 0 7px rgba(47,143,91,0)}100%{box-shadow:0 0 0 0 rgba(47,143,91,0)}}
+
+  .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px;}
+  .kpi{background:var(--ink2);border:1px solid var(--line-dark);border-radius:10px;padding:14px 16px;}
+  .kpi .num{font-family:'IBM Plex Mono';font-size:24px;font-weight:600;}
+  .kpi .lbl{font-size:11.5px;color:#9099BB;margin-top:4px;}
+  .kpi.green .num{color:#7BD3A0;} .kpi.gold .num{color:#F0C270;} .kpi.coral .num{color:#F0937A;}
+
+  .grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr;}}
+
+  .panel{background:var(--ink2);border:1px solid var(--line-dark);border-radius:10px;padding:16px 18px;}
+  .panel h3{font-family:'Fraunces',serif;font-weight:500;font-size:15.5px;margin:0 0 12px;}
+
+  .risk-card{border:1px solid var(--line-dark);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:var(--ink3);cursor:pointer;transition:.15s;}
+  .risk-card:hover{border-color:#F0937A;}
+  .risk-top{display:flex;justify-content:space-between;align-items:center;}
+  .risk-top .name{font-weight:500;font-size:14px;}
+  .risk-badge{font-family:'IBM Plex Mono';font-size:11px;padding:3px 9px;border-radius:999px;background:var(--coral-bg);color:var(--coral);font-weight:600;}
+  .risk-meta{font-size:12px;color:#9099BB;margin-top:6px;line-height:1.6;}
+  .btn-open{margin-top:10px;background:transparent;border:1px solid #F0937A;color:#F0937A;font-family:'IBM Plex Sans';font-size:12px;font-weight:500;padding:6px 12px;border-radius:6px;cursor:pointer;}
+  .btn-open:hover{background:rgba(240,147,122,.1);}
+
+  .protocol{display:none;margin-top:10px;background:var(--ink);border:1px dashed #4A5580;border-radius:8px;padding:12px 14px;font-size:12.5px;color:#C7CDE4;}
+  .protocol.show{display:block;}
+  .protocol div{margin-bottom:5px;}
+  .protocol b{color:#fff;}
+
+  .list-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line-dark);font-size:13px;}
+  .list-row:last-child{border-bottom:none;}
+  .list-row span:first-child{color:#B9C0DA;}
+  .tag{font-family:'IBM Plex Mono';font-size:11px;padding:2px 8px;border-radius:999px;}
+  .tag.g{background:var(--green-bg);color:var(--green);} .tag.y{background:var(--gold-bg);color:var(--gold);} .tag.r{background:var(--coral-bg);color:var(--coral);}
+
+  /* ---- phone frame ---- */
+  .phone-stage{display:flex;justify-content:center;padding:10px 0 20px;}
+  .phone{width:340px;background:var(--ink);border-radius:38px;padding:12px;box-shadow:0 18px 40px rgba(16,24,43,.2);}
+  .notch{width:110px;height:18px;background:var(--ink);border-radius:0 0 14px 14px;margin:0 auto;position:relative;}
+  .phone-screen{background:var(--paper);border-radius:26px;padding:20px 18px 24px;min-height:560px;}
+
+  .m-hello{font-family:'Fraunces',serif;font-size:19px;font-weight:500;margin:2px 0 2px;}
+  .m-sub{font-size:12.5px;color:var(--muted);margin-bottom:16px;}
+  .m-goal{background:var(--ink);color:#fff;border-radius:14px;padding:16px;margin-bottom:16px;}
+  .m-goal .g-lbl{font-size:11px;color:#9099BB;letter-spacing:.03em;}
+  .m-goal .g-val{font-family:'IBM Plex Mono';font-size:26px;font-weight:600;margin-top:3px;}
+
+  .m-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;}
+  .m-card h4{margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);}
+  .task{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+  .task:last-child{border-bottom:none;}
+  .task input{width:17px;height:17px;accent-color:var(--gold);}
+  .task .t-done{text-decoration:line-through;color:var(--muted);}
+  .prog-bar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px;}
+  .prog-fill{height:100%;background:var(--gold);border-radius:99px;transition:.3s;}
+
+  .streak{display:flex;align-items:center;gap:10px;background:var(--gold-bg);border-radius:12px;padding:12px 14px;margin-bottom:12px;}
+  .streak b{color:var(--gold);font-family:'IBM Plex Mono';font-size:15px;}
+
+  .checkin-row{display:flex;justify-content:space-between;gap:6px;margin-top:8px;}
+  .checkin-row button{flex:1;font-size:20px;padding:8px 0;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;}
+  .checkin-row button.sel{border-color:var(--gold);background:var(--gold-bg);}
+
+  .status-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .status-row:last-child{border-bottom:none;}
+  .dotstat{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:7px;}
+
+  .advice{background:var(--ink);color:#EDEFF7;border-radius:12px;padding:14px 16px;font-size:12.5px;line-height:1.6;}
+  .advice b{color:#F0C270;}
+
+  footer{margin-top:34px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19" stroke="#10182B" stroke-width="1.4"/><path d="M6 21h5l3-9 5 18 3-13 2 4h10" stroke="#C98A2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      <div>
+        <h1>FORMÜL 360</h1>
+        <p>Öğrenciyi ölçen değil, müdahale eden sistem — çalışan prototip</p>
+      </div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-view="yonetici">Yönetici<span class="plat">masaüstü</span></button>
+      <button class="tab" data-view="ogretmen">Öğretmen / Radar<span class="plat">masaüstü</span></button>
+      <button class="tab" data-view="ogrenci">Öğrenci<span class="plat">mobil</span></button>
+      <button class="tab" data-view="veli">Veli<span class="plat">mobil</span></button>
+    </div>
+  </div>
+
+  <!-- ================= YONETICI (DESKTOP) ================= -->
+  <div class="view active" id="view-yonetici">
+    <div class="browser">
+      <div class="browser-bar">
+        <span class="dot" style="background:#F0937A"></span><span class="dot" style="background:#F0C270"></span><span class="dot" style="background:#7BD3A0"></span>
+        <span class="browser-url">formul360.app/komuta-merkezi</span>
+      </div>
+      <div class="desktop-screen">
+        <div class="d-head">
+          <div><h2>Formül Komuta Merkezi</h2><div class="sub">Formül Kurs Merkezi — bugün, 12 Ağustos</div></div>
+          <div class="pulse"><span class="dotlive"></span> Radar bu gece 200 öğrenciyi taradı</div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="num">200</div><div class="lbl">Toplam öğrenci</div></div>
+          <div class="kpi green"><div class="num">162</div><div class="lbl">Sağlıklı ilerleyen</div></div>
+          <div class="kpi gold"><div class="num">27</div><div class="lbl">Takip gereken</div></div>
+          <div class="kpi coral"><div class="num">11</div><div class="lbl">Müdahale gereken</div></div>
+          <div class="kpi"><div class="num">+4,7</div><div class="lbl">Ort. TYT net (30 gün)</div></div>
+        </div>
+        <div class="grid2">
+          <div class="panel">
+            <h3>Bugün müdahale gereken 3 öğrenci</h3>
+            <div class="risk-card" onclick="toggleProtocol(this)">
+              <div class="risk-top"><span class="name">Ece — 10. sınıf</span><span class="risk-badge">Risk %76</span></div>
+              <div class="risk-meta">Matematik son 3 deneme: 22 → 19 → 17 · son 2 ödev eksik · çalışma süresi %26 azaldı</div>
+              <button class="btn-open">Müdahale aç →</button>
+              <div class="protocol">
+                <div><b>Müdahale No:</b> 002871</div>
+                <div><b>Sorun:</b> Matematik performans düşüşü</div>
+                <div><b>Olası neden:</b> Problemler + süre yönetimi</div>
+                <div><b>Sorumlu:</b> Matematik öğretmeni</div>
+                <div><b>Son tarih:</b> 13 Ağustos · <b>Kontrol denemesi:</b> 16 Ağustos</div>
+                <div><b>Eylem:</b> 30 soru problem, 20 dk hız testi, yanlış analizi, 15 dk birebir görüşme</div>
+              </div>
+            </div>
+            <div class="risk-card" onclick="toggleProtocol(this)">
+              <div class="risk-top"><span class="name">Ayşe Yılmaz — 11. sınıf</span><span class="risk-badge">Risk %76</span></div>
+              <div class="risk-meta">Soru çözümü %31 azaldı · 2 etüde katılmadı · TYT neti 3 denemedir yükselmiyor</div>
+              <button class="btn-open">Müdahale aç →</button>
+              <div class="protocol">
+                <div><b>Müdahale No:</b> 002872</div>
+                <div><b>Sorun:</b> Genel motivasyon ve devam düşüşü</div>
+                <div><b>Sorumlu:</b> Rehber öğretmen</div>
+                <div><b>Son tarih:</b> 48 saat içinde öğrenci görüşmesi</div>
+              </div>
+            </div>
+            <div class="risk-card" onclick="toggleProtocol(this)">
+              <div class="risk-top"><span class="name">Deniz — 12. sınıf</span><span class="risk-badge">Risk %61</span></div>
+              <div class="risk-meta">Matematik yanlışlarının %38'i süre yönetiminden kaynaklanıyor (konu eksiği değil)</div>
+              <button class="btn-open">Müdahale aç →</button>
+              <div class="protocol">
+                <div><b>Sorun:</b> Süre baskısı altında hata artışı</div>
+                <div><b>Önerilen müdahale:</b> Konu tekrarı yerine hız antrenmanı</div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Kurum sağlığı</h3>
+            <div class="list-row"><span>Program tamamlama</span><span class="tag g">%81</span></div>
+            <div class="list-row"><span>Devamsızlık</span><span class="tag g">%6 ↓</span></div>
+            <div class="list-row"><span>Kapatılan akademik açık</span><span class="tag g">347</span></div>
+            <div class="list-row"><span>Bugün yapılması gereken müdahale</span><span class="tag y">14</span></div>
+            <div class="list-row"><span>Geciken müdahale</span><span class="tag r">3</span></div>
+            <div class="list-row"><span>Geciken personel müdahalesi</span><span class="tag r">2 öğretmen</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= OGRETMEN / RADAR (DESKTOP) ================= -->
+  <div class="view" id="view-ogretmen">
+    <div class="browser">
+      <div class="browser-bar">
+        <span class="dot" style="background:#F0937A"></span><span class="dot" style="background:#F0C270"></span><span class="dot" style="background:#7BD3A0"></span>
+        <span class="browser-url">formul360.app/radar</span>
+      </div>
+      <div class="desktop-screen">
+        <div class="d-head">
+          <div><h2>Formül Radar</h2><div class="sub">Rehber öğretmen ekranı — gece taraması sonucu</div></div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi green"><div class="num">174</div><div class="lbl">Normal</div></div>
+          <div class="kpi gold"><div class="num">19</div><div class="lbl">Takip</div></div>
+          <div class="kpi coral"><div class="num">7</div><div class="lbl">Müdahale</div></div>
+        </div>
+        <div class="grid2">
+          <div class="panel">
+            <h3>Elif — Formül Soru DNA'sı</h3>
+            <div class="list-row"><span>Bilgi eksikliği</span><span class="tag g">%14</span></div>
+            <div class="list-row"><span>Unutmuş</span><span class="tag g">%9</span></div>
+            <div class="list-row"><span>Dikkatsizlik</span><span class="tag y">%18</span></div>
+            <div class="list-row"><span>Süre baskısı</span><span class="tag r">%41</span></div>
+            <div class="list-row"><span>Yorumlama</span><span class="tag g">%11</span></div>
+            <div class="list-row"><span>Çalışılmamış konu</span><span class="tag g">%7</span></div>
+            <p style="font-size:12.5px;color:#9099BB;margin-top:10px;">Sistem yorumu: Elif'in problemi matematik bilgisi değil — yanlışlarının %41'i süre baskısı altında oluşuyor. Konu anlatımı yerine <b style="color:#F0C270">hız antrenmanı</b> önerilir.</p>
+          </div>
+          <div class="panel">
+            <h3>Emre — Formül Skoru: 74</h3>
+            <div class="list-row"><span>Devam</span><span class="tag g">96</span></div>
+            <div class="list-row"><span>Ödev</span><span class="tag g">91</span></div>
+            <div class="list-row"><span>Deneme gelişimi</span><span class="tag y">68</span></div>
+            <div class="list-row"><span>Matematik yanlış kapatma</span><span class="tag r">42</span></div>
+            <div class="list-row"><span>Çalışma düzeni</span><span class="tag g">83</span></div>
+            <h3 style="margin-top:16px;">Kapanmayan açık — Fonksiyonlar</h3>
+            <div class="list-row"><span>1. mini sınav</span><span class="tag r">%52 — HALA AÇIK</span></div>
+            <div class="list-row"><span>2. mini sınav</span><span class="tag g">%81 — KAPANDI</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= OGRENCI (MOBILE) ================= -->
+  <div class="view" id="view-ogrenci">
+    <div class="phone-stage">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="phone-screen">
+          <div class="m-hello">Günaydın Ece</div>
+          <div class="m-sub">11 Ağustos Salı</div>
+          <div class="m-goal">
+            <div class="g-lbl">HEDEFİNE KALAN</div>
+            <div class="g-val">17 net</div>
+            <div style="font-size:11.5px;color:#9099BB;margin-top:4px;">Akdeniz Üniversitesi Hukuk</div>
+          </div>
+          <div class="m-card">
+            <h4>Bugünkü görevler — 2s 35dk</h4>
+            <div class="task"><input type="checkbox" checked onclick="updateProg(this)"><span class="t-done">Matematik — 30 problem</span></div>
+            <div class="task"><input type="checkbox" onclick="updateProg(this)"><span>Türkçe — paragraf 25 soru</span></div>
+            <div class="task"><input type="checkbox" onclick="updateProg(this)"><span>Biyoloji tekrarı</span></div>
+            <div class="task"><input type="checkbox" onclick="updateProg(this)"><span>Dün yanlış yaptığın 11 soru</span></div>
+            <div class="task"><input type="checkbox" onclick="updateProg(this)"><span>20 dk mini TYT</span></div>
+            <div class="prog-bar"><div class="prog-fill" id="progfill" style="width:20%"></div></div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:6px;" id="progtext">Bugünü tamamla → %20</div>
+          </div>
+          <div class="streak">🔥 <div><b>11 gün</b><div style="font-size:11.5px;color:#7A5A1E;">programını aksatmadın</div></div></div>
+          <div class="advice">Bugün tamamladığında hedef mesafen yaklaşık <b>0,2 net</b> azalacak.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VELI (MOBILE) ================= -->
+  <div class="view" id="view-veli">
+    <div class="phone-stage">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="phone-screen">
+          <div class="m-hello">Bu hafta Ece</div>
+          <div class="m-sub">4 – 10 Ağustos özeti · okuma süresi ~60 saniye</div>
+          <div class="m-card">
+            <h4>Genel durum</h4>
+            <div class="status-row"><span><span class="dotstat" style="background:var(--green)"></span>Akademik durum</span><span class="tag g">İyi</span></div>
+            <div class="status-row"><span><span class="dotstat" style="background:var(--gold)"></span>Çalışma disiplini</span><span class="tag y">Takip edilmeli</span></div>
+            <div class="status-row"><span>Deneme trendi</span><span class="tag g">67,5 → 70,25</span></div>
+            <div class="status-row"><span>Program</span><span class="tag g">%87</span></div>
+            <div class="status-row"><span>Devam</span><span class="tag g">%100</span></div>
+            <div class="status-row"><span>Formül Skoru</span><span class="tag g">72 → 76</span></div>
+          </div>
+          <div class="m-card">
+            <h4>Bu hafta ne fark ettik?</h4>
+            <p style="font-size:13px;margin:0;line-height:1.6;">Matematik yükseliyor, ancak Türkçe paragrafta süre problemi oluşuyor.</p>
+            <h4 style="margin-top:12px;">Biz ne yaptık?</h4>
+            <p style="font-size:13px;margin:0;line-height:1.6;">Türkçe öğretmeni tarafından 3 günlük hız çalışması başlatıldı.</p>
+          </div>
+          <div class="advice">
+            <b>SİZE ÖNERİ</b><br>
+            Bu hafta çocuğunuza netlerini sormayın. Onun yerine "bu haftaki programını tamamlayabildin mi?" diye sorun.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Bu, FORMÜL 360'ın masaüstü yönetim/öğretmen ekranları ile öğrenci/veli mobil uygulamasını gösteren tıklanabilir bir kavram prototipidir — gerçek veri yerine örnek verilerle çalışır.</footer>
+</div>
+
+<script>
+  document.getElementById('tabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.tab'); if(!btn) return;
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+  });
+
+  function toggleProtocol(card){
+    card.querySelector('.protocol').classList.toggle('show');
+  }
+
+  function updateProg(box){
+    const boxes = document.querySelectorAll('#view-ogrenci .task input');
+    const done = [...boxes].filter(b=>b.checked).length;
+    const pct = Math.round(done/boxes.length*100);
+    document.getElementById('progfill').style.width = pct+'%';
+    document.getElementById('progtext').textContent = 'Bugünü tamamla → %'+pct;
+    box.nextElementSibling.classList.toggle('t-done', box.checked);
+  }
+</script>
+</body>
+</html>
